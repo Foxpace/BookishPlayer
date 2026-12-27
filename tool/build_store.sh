@@ -22,6 +22,20 @@ case "${1:-}" in
     flutter build appbundle --release
     verify_archive build/app/outputs/bundle/release/app-release.aab
     ;;
+  android-unsigned)
+    version_name="${2:?Missing version name}"
+    version_code="${3:?Missing version code}"
+    # Flutter's Gradle plugin reads each Dart define as a base64 string.
+    app_version_define="$(printf 'BOOKISH_VERSION=%s+%s' "$version_name" "$version_code" | base64)"
+    # Regenerate the release plugin registrant without debug-only plugins such as Patrol.
+    flutter build apk --release --config-only
+    ./android/gradlew --no-daemon -p android :app:assembleRelease :app:bundleRelease \
+      -PbookishVersionName="$version_name" \
+      -PbookishVersionCode="$version_code" \
+      -Pdart-defines="$app_version_define"
+    verify_archive build/app/outputs/apk/release/app-release-unsigned.apk
+    verify_archive build/app/outputs/bundle/release/app-release.aab
+    ;;
   ios)
     flutter build ipa --release
     ipa_path="$(find build/ios/ipa -maxdepth 1 -name '*.ipa' -print -quit)"
@@ -32,7 +46,7 @@ case "${1:-}" in
     verify_archive "$ipa_path"
     ;;
   *)
-    echo "Usage: tool/build_store.sh <android|ios>" >&2
+    echo "Usage: tool/build_store.sh <android|ios|android-unsigned VERSION CODE>" >&2
     exit 64
     ;;
 esac

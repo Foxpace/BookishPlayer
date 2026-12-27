@@ -1,31 +1,7 @@
-import java.io.File
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-}
-
-val sharedSigningDirectory = rootProject.file("../../../signing/android")
-val keystorePropertiesFile = sharedSigningDirectory.resolve("key.properties")
-val keystoreProperties = Properties()
-if (keystorePropertiesFile.exists()) {
-    keystorePropertiesFile.inputStream().use(keystoreProperties::load)
-}
-
-val releaseRequested = gradle.startParameter.taskNames.any {
-    it.contains("release", ignoreCase = true)
-}
-val requiredSigningProperties = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
-if (releaseRequested &&
-    (!keystorePropertiesFile.exists() ||
-        requiredSigningProperties.any { keystoreProperties.getProperty(it).isNullOrBlank() })
-) {
-    throw GradleException(
-        "Release signing is not configured. Copy signing/android/key.properties.example " +
-            "to signing/android/key.properties and provide local secret values.",
-    )
 }
 
 android {
@@ -47,23 +23,12 @@ android {
         targetSdk = 37
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
 
-    signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties.getProperty("keyAlias")
-            keyPassword = keystoreProperties.getProperty("keyPassword")
-            storeFile = keystoreProperties.getProperty("storeFile")
-                ?.let(::File)
-                ?.let { if (it.isAbsolute) it else sharedSigningDirectory.resolve(it.path) }
-            storePassword = keystoreProperties.getProperty("storePassword")
-        }
-    }
-
-    buildTypes {
-        release {
-            signingConfig = signingConfigs.getByName("release")
-        }
+    testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 }
 
@@ -78,5 +43,6 @@ flutter {
 }
 
 dependencies {
+    androidTestUtil("androidx.test:orchestrator:1.6.1")
     implementation("androidx.mediarouter:mediarouter:1.8.1")
 }

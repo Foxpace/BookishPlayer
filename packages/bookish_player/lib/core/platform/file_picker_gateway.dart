@@ -9,11 +9,7 @@ abstract interface class FilePickerGateway {
 
   Future<Uint8List?> pickJsonBytes();
 
-  Future<bool> saveFile({
-    required String filename,
-    required List<String> extensions,
-    required Uint8List bytes,
-  });
+  Future<bool> saveFile({required String filename, required Uint8List bytes});
 
   Future<void> clearTemporaryFiles();
 }

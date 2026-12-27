@@ -94,9 +94,10 @@ feature/
 ## Internal native transcription
 
 The optional adapter uses Cactus v2.0.1 FFI bindings and builds a pinned native
-runtime with telemetry and cloud handoff disabled. The Cactus build hook invokes
-`tool/build_cactus.sh` when a native binary is missing or stale, then bundles the
-arm64 code asset. The internal iOS simulator configuration excludes x86_64;
+runtime with telemetry and cloud handoff disabled. The adapter keeps its build
+script, patches, and Android FFI wrapper together in `hook/native/`. The hook
+rebuilds missing or stale binaries in the package's `build/` directory and
+bundles the arm64 code asset. The internal iOS simulator configuration excludes x86_64.
 Android builds target arm64. Both iOS app targets use SwiftPM for Flutter plugins,
 with no CocoaPods integration.
 

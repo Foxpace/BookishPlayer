@@ -2,15 +2,10 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/presentation/app_message.dart';
 import '../models/library_models.dart';
-
-import 'library_status.dart';
-import 'library_grouping.dart';
 import 'library_layout.dart';
-import 'library_filter.dart';
-import 'library_sort.dart';
-import 'library_section_label.dart';
+import 'library_status.dart';
+
 part 'library_state.freezed.dart';
-part 'library_section.dart';
 
 @freezed
 abstract class LibraryState with _$LibraryState {

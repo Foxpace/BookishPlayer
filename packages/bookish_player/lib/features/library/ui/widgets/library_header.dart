@@ -45,6 +45,7 @@ class LibraryHeader extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             IconButton(
+              key: const Key('openSettings'),
               tooltip: S.of(context).settingsTitle,
               onPressed: onOpenSettings,
               icon: const Icon(Icons.settings_outlined),

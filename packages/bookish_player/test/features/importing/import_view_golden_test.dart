@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 import 'package:bookish_player/features/importing/models/import_models.dart';
 import 'package:bookish_player/features/importing/cubits/import_cubits.dart';
 import 'package:bookish_player/features/importing/ui/widgets/import_view.dart';

@@ -266,7 +266,6 @@ class _FilePicker implements FilePickerGateway {
   @override
   Future<bool> saveFile({
     required String filename,
-    required List<String> extensions,
     required Uint8List bytes,
   }) async => false;
 

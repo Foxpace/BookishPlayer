@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/generated/l10n.dart';
 import '../../cubits/library_cubits.dart';
+import '../../models/library_models.dart';
 
 class LibraryViewButton extends StatelessWidget {
   const LibraryViewButton({

@@ -1,20 +1,21 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sembast/sembast.dart';
 
 import '../../../../core/database/bookish_database.dart';
+import '../../../../core/platform/file_picker_gateway.dart';
 import '../app_data_reset_repository.dart';
 
 @LazySingleton(as: AppDataResetRepository)
 class DeviceAppDataResetRepository implements AppDataResetRepository {
-  DeviceAppDataResetRepository(BookishDatabase database)
+  DeviceAppDataResetRepository(BookishDatabase database, this._picker)
     : _database = database.database;
 
   final Database _database;
+  final FilePickerGateway _picker;
 
   @override
   Future<void> clearAll() async {
@@ -37,7 +38,7 @@ class DeviceAppDataResetRepository implements AppDataResetRepository {
 
   Future<void> _clearPickerCache() async {
     try {
-      await FilePicker.clearTemporaryFiles();
+      await _picker.clearTemporaryFiles();
     } catch (_) {
       // The platform picker cache is best-effort and may not exist.
     }

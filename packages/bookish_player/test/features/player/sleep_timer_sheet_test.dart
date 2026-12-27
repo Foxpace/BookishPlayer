@@ -9,6 +9,42 @@ import '../../../test_support/support/pump_bookish_app.dart';
 
 void main() {
   testWidgets(
+    'Given an active timer on a short screen, When scrolling down, Then the timer can be cancelled',
+    (tester) async {
+      // GIVEN
+      var cancelled = false;
+      await tester.pumpBookishApp(
+        child: BlocProvider(
+          create: (_) => SleepTimerDurationCubit(remainingMinutes: 45),
+          child: Scaffold(
+            body: SizedBox(
+              height: 300,
+              child: SleepTimerSheet(
+                state: const PlayerState(
+                  sleepTimerType: SleepTimerType.fixed,
+                  sleepRemainingMinutes: 45,
+                ),
+                onSetDuration: (_) {},
+                onEndOfChapter: () {},
+                onCancel: () => cancelled = true,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // WHEN
+      final turnOff = find.text('Turn off timer');
+      await tester.ensureVisible(turnOff);
+      await tester.pumpAndSettle();
+      await tester.tap(turnOff);
+
+      // THEN
+      expect(cancelled, isTrue);
+    },
+  );
+
+  testWidgets(
     'Given timer presets, When switching selection, Then their layout stays stable throughout the animation',
     (tester) async {
       await _pumpSheet(tester, (_) {});

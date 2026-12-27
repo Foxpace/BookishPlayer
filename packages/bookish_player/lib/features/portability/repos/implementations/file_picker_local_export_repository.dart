@@ -30,7 +30,6 @@ class FilePickerLocalExportRepository implements LocalExportRepository {
     return _writeExportFile(
       filename: '${_buildSafeFilename(book.title)}-notes.md',
       contents: buffer.toString(),
-      extensions: const ['md'],
     );
   }
 
@@ -39,7 +38,6 @@ class FilePickerLocalExportRepository implements LocalExportRepository {
     return _writeExportFile(
       filename: 'bookish-backup.json',
       contents: const JsonEncoder.withIndent('  ').convert(backup.toJson()),
-      extensions: const ['json'],
     );
   }
 
@@ -64,11 +62,9 @@ class FilePickerLocalExportRepository implements LocalExportRepository {
   Future<bool> _writeExportFile({
     required String filename,
     required String contents,
-    required List<String> extensions,
   }) async {
     return _picker.saveFile(
       filename: filename,
-      extensions: extensions,
       bytes: Uint8List.fromList(utf8.encode(contents)),
     );
   }

@@ -217,6 +217,7 @@ import 'package:bookish_player/features/transcription/use_cases/quote_transcript
     as _i380;
 import 'package:bookish_player/features/transcription/use_cases/speech_model_application.dart'
     as _i937;
+import 'package:file_picker/file_picker.dart' as _i388;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:go_router/go_router.dart' as _i583;
 import 'package:injectable/injectable.dart' as _i526;
@@ -236,6 +237,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i985.BookishBackupValidator>(
       () => const _i985.BookishBackupValidator(),
     );
+    gh.lazySingleton<_i388.FilePickerPlatform>(
+      () => appModule.provideFilePicker(),
+    );
     gh.lazySingleton<_i583.GoRouter>(() => appModule.provideRouter());
     gh.lazySingleton<_i570.PlayerStateFactory>(
       () => const _i570.PlayerStateFactory(),
@@ -248,9 +252,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1002.AudiobookArtworkExtractor>(
       () => _i815.MetadataAudiobookArtworkExtractor(),
-    );
-    gh.lazySingleton<_i1071.DiagnosticsExportRepository>(
-      () => _i1030.FilePickerDiagnosticsExportRepository(),
     );
     gh.lazySingleton<_i315.IdGenerator>(() => const _i639.UuidGenerator());
     gh.lazySingleton<_i454.M4bChapterParser>(
@@ -284,17 +285,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i941.AppErrorHandler>(
       () => _i941.AppErrorHandler(gh<_i29.AppDiagnostics>()),
     );
-    gh.lazySingleton<_i417.FilePickerGateway>(
-      () => _i298.PlatformFilePickerGateway(),
-    );
     gh.lazySingleton<_i576.QuoteShareRepository>(
       () => _i540.SharePlusQuoteShareRepository(),
     );
-    gh.factory<_i381.DiagnosticsWorkflow>(
-      () => _i381.DiagnosticsWorkflow(
-        gh<_i29.AppDiagnostics>(),
-        gh<_i1071.DiagnosticsExportRepository>(),
-      ),
+    gh.lazySingleton<_i417.FilePickerGateway>(
+      () => _i298.PlatformFilePickerGateway(gh<_i388.FilePickerPlatform>()),
     );
     await gh.factoryAsync<_i987.BookishDatabase>(
       () => appModule.provideDatabase(),
@@ -320,10 +315,15 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.lazySingleton<_i101.AppDataResetRepository>(
-      () => _i707.DeviceAppDataResetRepository(gh<_i987.BookishDatabase>()),
+      () => _i707.DeviceAppDataResetRepository(
+        gh<_i987.BookishDatabase>(),
+        gh<_i417.FilePickerGateway>(),
+      ),
     );
-    gh.factory<_i209.DiagnosticsCubit>(
-      () => _i209.DiagnosticsCubit(gh<_i381.DiagnosticsWorkflow>()),
+    gh.lazySingleton<_i1071.DiagnosticsExportRepository>(
+      () => _i1030.FilePickerDiagnosticsExportRepository(
+        gh<_i417.FilePickerGateway>(),
+      ),
     );
     gh.lazySingleton<_i698.AudiobookDao>(
       () => _i698.AudiobookDao(gh<_i987.BookishDatabase>()),
@@ -350,6 +350,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i465.SembastAudiobookRepository>(
       () => _i465.SembastAudiobookRepository(gh<_i698.AudiobookDao>()),
+    );
+    gh.factory<_i381.DiagnosticsWorkflow>(
+      () => _i381.DiagnosticsWorkflow(
+        gh<_i29.AppDiagnostics>(),
+        gh<_i1071.DiagnosticsExportRepository>(),
+      ),
     );
     gh.factory<_i72.VoiceNoteApplication>(
       () => _i72.VoiceNoteApplication(
@@ -380,6 +386,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i621.SettingsCubit>(
       () => _i621.SettingsCubit(gh<_i847.SettingsApplication>()),
+    );
+    gh.factory<_i209.DiagnosticsCubit>(
+      () => _i209.DiagnosticsCubit(gh<_i381.DiagnosticsWorkflow>()),
     );
     gh.factory<_i232.PortabilityCubit>(
       () => _i232.PortabilityCubit(gh<_i981.BackupWorkflow>()),

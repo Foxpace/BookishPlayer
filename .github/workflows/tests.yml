@@ -1,0 +1,35 @@
+name: Pull request tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Check store dependencies
+        run: |
+          ./tool/verify_store_dependencies.sh
+          bash tool/test_store_dependencies.sh
+
+      - name: Run player tests
+        working-directory: packages/bookish_player
+        run: flutter test --no-pub --exclude-tags golden
+
+      - name: Run transcription adapter tests
+        working-directory: packages/bookish_cactus_transcription
+        run: flutter test --no-pub

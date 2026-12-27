@@ -15,8 +15,10 @@ cd BookishPlayer
 flutter pub get
 ```
 
-Run these commands from the repository root. The first build downloads and
-compiles Cactus; later builds reuse it.
+Run the app build commands from the repository root. The first build fetches
+the pinned commit from the official [Cactus Engine repository](https://github.com/cactus-compute/engine)
+and verifies it before applying patches. Later builds reuse the package's
+native checkout.
 
 ### Android arm64
 
@@ -29,8 +31,8 @@ test -f "$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"
 (cd apps/internal && flutter build apk --debug --target-platform android-arm64)
 ```
 
-Release builds also need `signing/android/key.properties`. Copy the example in
-that directory and supply your own keystore details.
+Android release builds are unsigned. Use a debug build for local installation.
+The GitHub release workflow signs only the store app.
 
 ### iOS arm64
 
@@ -45,14 +47,14 @@ internal app on the device. Cactus needs iOS 16.4+.
 ## How it works
 
 Flutter finds `hook/build.dart` through the internal app's package dependency.
-The hook checks the requested architecture, runs `tool/build_cactus.sh` when
-needed, and registers the resulting library as a bundled code asset. Flutter
+The hook checks the requested architecture, runs `hook/native/build_cactus.sh`
+when needed, and registers the resulting library as a bundled code asset. Flutter
 puts `libcactus_engine.so` in the Android APK or `cactus.framework` in the iOS
 app. `lib/src/vendor/cactus.dart` opens that library and calls the C API.
 
-The script checks out the pinned Cactus commit under ignored `build/`, applies
-the local-only and Android FFI export patches in `tool/`, and builds the native
-library. The patches disable telemetry initialization and cloud handoff, and
+The script checks out Cactus in this package's ignored `build/cactus-v2.0.1/`
+directory, applies the patches in `hook/native/`, and builds the library.
+The patches disable telemetry initialization and cloud handoff, and
 export the C functions that Dart FFI calls on Android. Cactus is not packaged
 through a separate Swift package or copied into Android `jniLibs` by hand.
 
@@ -63,10 +65,11 @@ through a separate Swift package or copied into Android `jniLibs` by hand.
   x86_64 simulators; Intel Mac simulators are unsupported.
 - A fresh build needs network access for the Cactus source. Speech models are
   separate downloads inside the app. Transcription runs locally afterward.
-- `flutter clean` leaves the ignored native checkout under `build/`. The hook
-  rebuilds when its binary is missing or older than the build script or patch.
-  If you edit native source there, run `bash tool/build_cactus.sh android` or
-  `bash tool/build_cactus.sh apple` before rebuilding the app.
+- The hook rebuilds when the binary is missing or older than the build script,
+  either patch, or the C++ wrapper. If you edit the downloaded Cactus source,
+  run `bash hook/native/build_cactus.sh android` or
+  `bash hook/native/build_cactus.sh apple` from `packages/bookish_cactus_transcription/`
+  before rebuilding the app.
 - If the script reports an unexpected revision or patch failure, inspect local
   edits in `build/cactus-v2.0.1/` before removing that generated checkout.
 - When upgrading Cactus, update the pinned commit, patches, hook paths, FFI
@@ -95,4 +98,4 @@ in an isolate, one request at a time. Each request loads and releases its
 model, and temporary audio is removed afterward.
 
 References: [Flutter native code hooks](https://docs.flutter.dev/platform-integration/bind-native-code),
-[Cactus v2.0.1](https://github.com/cactus-compute/cactus/tree/v2.0.1).
+[Cactus Engine v2.0.1 native source](https://github.com/cactus-compute/engine/tree/7e7eada40c387736dec138db003ab38f028f3a15).

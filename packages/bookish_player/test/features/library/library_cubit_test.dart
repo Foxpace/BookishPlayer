@@ -24,7 +24,12 @@ void main() {
     setUp(() {
       settings = FakeLibrarySettings();
       books = FakeLibraryBooks();
-      sut = _createLibraryCubit(books, settings);
+      sut = createLibraryCubit(
+        books: books,
+        settings: settings,
+        artwork: FakeLibraryArtwork(),
+        files: FakeLibraryFiles(),
+      );
     });
 
     tearDown(() => sut.close());
@@ -41,7 +46,7 @@ void main() {
     test('Given the library cubit, When its behavior is exercised, Then search, filters, sorting, favorites, and shelf status compose', () async {
       // GIVEN
       books.books = _searchableBooks();
-      final [alpha, beta] = books.books;
+      final beta = books.books.last;
       await sut.load();
 
       // WHEN
@@ -57,10 +62,27 @@ void main() {
       expect(sut.state.sections.single.books.single.id, 'b');
       sut.setFilter(LibraryFilter.all);
       sut.setSort(LibrarySort.title);
-      expect(sut.state.sections.single.books.map((book) => book.id), [
-        'a',
-        'b',
-      ]);
+      final sorted = sut.state.sections.single.books;
+      expect(sorted.map((book) => book.id), ['a', 'b']);
+    });
+
+    test('Given a grouped library, When a search is cleared, Then the original sections return', () async {
+      // GIVEN
+      books.books = _searchableBooks();
+      await sut.load();
+      sut.setGrouping(LibraryGrouping.author);
+      final original = sut.state.sections;
+
+      // WHEN
+      sut.setQuery('missing title');
+      final empty = sut.state;
+      sut.setQuery('');
+
+      // THEN
+      expect(empty.sections, isEmpty);
+      expect(empty.books, books.books);
+      expect(original.map((section) => section.title), ['Other', 'Writer']);
+      expect(sut.state.sections, original);
     });
 
     testWidgets(
@@ -202,24 +224,12 @@ List<Audiobook> _searchableBooks() => [
     id: 'a',
     title: 'Alpha',
     author: 'Writer',
-    progress: (
-      durationMs: 100,
-      positionMs: 50,
-      isFinished: false,
-      addedAt: DateTime(2026),
-    ),
-  ),
+  ).copyWith(durationMs: 100, positionMs: 50),
   _book(
     id: 'b',
     title: 'Beta',
     author: 'Other',
-    progress: (
-      durationMs: 200,
-      positionMs: 0,
-      isFinished: false,
-      addedAt: DateTime(2025),
-    ),
-  ),
+  ).copyWith(durationMs: 200, addedAt: DateTime(2025)),
 ];
 
 Audiobook _book({
@@ -283,19 +293,5 @@ LibraryScreen _libraryScreen(
       removeBook: (_) {},
       bookAction: (_, BookAction _) {},
     ),
-  );
-}
-
-LibraryCubit _createLibraryCubit(
-  FakeLibraryBooks books,
-  FakeLibrarySettings settings,
-) {
-  final files = FakeLibraryFiles();
-  final artwork = FakeLibraryArtwork();
-  return createLibraryCubit(
-    books: books,
-    settings: settings,
-    artwork: artwork,
-    files: files,
   );
 }

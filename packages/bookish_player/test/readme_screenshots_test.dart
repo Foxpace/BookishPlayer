@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -8,9 +11,10 @@ import 'package:bookish_player/features/settings/cubits/settings_cubit.dart';
 import 'package:bookish_player/features/settings/ui/settings_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart' show Tags;
 
 import '../test_support/features/library/library_test_builder.dart';
-import '../test_support/features/player/player_test_support.dart';
+import '../test_support/features/player/player_test_support.dart' hide Tags;
 import '../test_support/features/settings/settings_test_application.dart';
 import '../test_support/support/fakes/fake_library_test_support.dart';
 import '../test_support/support/pump_bookish_app.dart';

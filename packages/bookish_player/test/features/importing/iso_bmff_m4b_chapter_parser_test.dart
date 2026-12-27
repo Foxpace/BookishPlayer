@@ -105,43 +105,43 @@ void main() {
       }
     });
 
-    test('Given the iso bmff m4b chapter parser, When its behavior is exercised, Then parses chapters from the real M4B sample', () async {
+    test('Given an M4B with a QuickTime text track, When analyzed, Then all chapters retain their titles and start times in order', () async {
+      // GIVEN
+      // Silent AAC with only QuickTime chapters (FFmpeg -movflags +disable_chpl).
+      const sample = 'test/assets/quicktime_chapters.m4b';
+
       // WHEN
-      final sample = File(
-        'test_samples/ancient_ballads_legends_hindustan_1501.m4b',
-      );
+      final report = await IsoBmffM4bChapterParser().analyze(sample);
+
       // THEN
-      expect(
-        sample.existsSync(),
-        isTrue,
-        reason:
-            'The checked-in M4B fixture is required for this integration test.',
-      );
-
-      final report = await IsoBmffM4bChapterParser().analyze(sample.path);
-      final chapters = report.chapters;
-
-      expect(chapters, hasLength(21));
       expect(report.warnings, isEmpty);
       expect(
         report.diagnostics,
         contains('Native ISO-BMFF parser found 21 chapters.'),
       );
-      expect(
-        chapters.first.title,
-        '00 - Introductory Memoir by Edmund W. Gosse',
-      );
-      expect(chapters.first.startMs, 0);
-      expect(chapters[1].title, '01 - Savitri, Part I');
-      expect(chapters[1].startMs, closeTo(1437017, 1));
-      expect(chapters.last.title, '20 - Our Casuarina Tree');
-      expect(chapters.last.startMs, closeTo(10672016, 1));
-      expect(
-        chapters.map((chapter) => chapter.startMs),
-        orderedEquals(
-          chapters.map((chapter) => chapter.startMs).toList()..sort(),
-        ),
-      );
+      expect(report.chapters, const [
+        AudioChapter(title: 'The Map', startMs: 0),
+        AudioChapter(title: 'A Missing Key', startMs: 3017),
+        AudioChapter(title: 'At the Station', startMs: 6000),
+        AudioChapter(title: 'The Last Train', startMs: 9500),
+        AudioChapter(title: 'Northbound', startMs: 12000),
+        AudioChapter(title: 'Into the Woods', startMs: 15000),
+        AudioChapter(title: 'A Light', startMs: 18000),
+        AudioChapter(title: 'The Bridge', startMs: 21000),
+        AudioChapter(title: 'Rain', startMs: 24500),
+        AudioChapter(title: 'The Inn', startMs: 27000),
+        AudioChapter(title: 'Café at Dawn', startMs: 30000),
+        AudioChapter(title: 'A Letter', startMs: 33000),
+        AudioChapter(title: 'The River', startMs: 36000),
+        AudioChapter(title: 'Crossing', startMs: 39000),
+        AudioChapter(title: 'A Narrow Path', startMs: 42000),
+        AudioChapter(title: 'The Gate', startMs: 45000),
+        AudioChapter(title: 'Footprints', startMs: 48000),
+        AudioChapter(title: 'The Tower', startMs: 51000),
+        AudioChapter(title: 'An Open Door', startMs: 54000),
+        AudioChapter(title: 'The Lost Room', startMs: 57000),
+        AudioChapter(title: 'Home', startMs: 60016),
+      ]);
     });
   });
 }

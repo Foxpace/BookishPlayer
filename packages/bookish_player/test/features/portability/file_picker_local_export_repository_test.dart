@@ -32,7 +32,6 @@ void main() {
       // THEN
       expect(exported, isTrue);
       expect(picker.savedFilename, 'AB-Story-notes.md');
-      expect(picker.savedExtensions, ['md']);
       final savedBytes = picker.savedBytes;
       if (savedBytes == null) {
         fail('Note export must provide bytes to the picker.');
@@ -55,7 +54,6 @@ void main() {
       // THEN
       expect(await sut.exportBackup(backup), isTrue);
       expect(picker.savedFilename, 'bookish-backup.json');
-      expect(picker.savedExtensions, ['json']);
       final savedBytes = picker.savedBytes;
       if (savedBytes == null) {
         fail('Backup export must provide bytes to the picker.');
@@ -77,9 +75,14 @@ void main() {
       final backup = backupFixture().toJson();
       backup['notes'] = [
         bookNoteFixture().toJson(),
-        {...bookNoteFixture(id: 'legacy-bookmark').toJson(), 'kind': 'bookmark'},
+        {
+          ...bookNoteFixture(id: 'legacy-bookmark').toJson(),
+          'kind': 'bookmark',
+        },
       ];
-      picker.pickedJsonBytes = Uint8List.fromList(utf8.encode(jsonEncode(backup)));
+      picker.pickedJsonBytes = Uint8List.fromList(
+        utf8.encode(jsonEncode(backup)),
+      );
 
       // WHEN
       final restored = await sut.pickBackup();
@@ -93,18 +96,15 @@ void main() {
 class _FilePicker implements FilePickerGateway {
   var shouldSave = true;
   String? savedFilename;
-  List<String>? savedExtensions;
   Uint8List? savedBytes;
   Uint8List? pickedJsonBytes;
 
   @override
   Future<bool> saveFile({
     required String filename,
-    required List<String> extensions,
     required Uint8List bytes,
   }) async {
     savedFilename = filename;
-    savedExtensions = extensions;
     savedBytes = bytes;
     return shouldSave;
   }
