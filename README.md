@@ -31,7 +31,7 @@
 
 Screens use the public-domain LibriVox recording of [_Alice's Adventures in Wonderland_](https://librivox.org/alices-adventures-in-wonderland-by-lewis-carroll-5/).
 
-Bookish treats an audiobook as a book, not a loose playlist. Import it once, keep it on the device, and return to the exact chapter and position later. Notes, history, covers, preferences, and backups remain local too.
+Bookish treats an audiobook as a book, not a loose playlist. Import it once, keep it on the device, and return to the exact chapter and position later. Notes, history, covers, preferences, and backups remain local too. See the [Bookish privacy policy](https://tomasrepcik.dev/bookish/privacy-policy).
 
 ## Features
 
@@ -85,9 +85,6 @@ For iOS builds, create the ignored local signing file and replace
 cp signing/ios/Signing.local.xcconfig.example \
   signing/ios/Signing.local.xcconfig
 ```
-
-Use `./tool/build_store.sh android` or `./tool/build_store.sh ios` for guarded
-store builds. CI must create its own local signing file before iOS builds.
 
 Run `bash tool/test_store_dependencies.sh` to test the store dependency guard.
 
