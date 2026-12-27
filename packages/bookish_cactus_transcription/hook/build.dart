@@ -12,38 +12,26 @@ void main(List<String> args) async {
 
     _requireArm64(target);
 
-    final projectRoot = input.packageRoot.resolve('../../');
-    final cactusBinary = _cactusBinaryFor(projectRoot, target);
-    final buildScript = File.fromUri(
-      projectRoot.resolve('tool/build_cactus.sh'),
-    );
-    final localOnlyPatch = File.fromUri(
-      projectRoot.resolve('tool/cactus-v2-local-only.patch'),
-    );
-    final ffiExportsPatch = File.fromUri(
-      projectRoot.resolve('tool/cactus-v2-ffi-exports.patch'),
-    );
-    final ffiExportsSource = File.fromUri(
-      projectRoot.resolve('tool/cactus_ffi_exports.cpp'),
-    );
+    final native = input.packageRoot.resolve('hook/native/');
+    final buildScript = File.fromUri(native.resolve('build_cactus.sh'));
+    final buildInputs = [
+      buildScript,
+      File.fromUri(native.resolve('cactus-v2-local-only.patch')),
+      File.fromUri(native.resolve('cactus-v2-ffi-exports.patch')),
+      File.fromUri(native.resolve('cactus_ffi_exports.cpp')),
+    ];
+    final cactusBinary = _cactusBinaryFor(input.packageRoot, target);
 
     await _ensureCactusBuilt(
-      projectRoot: projectRoot,
+      packageRoot: input.packageRoot,
       target: target,
       cactusBinary: cactusBinary,
       buildScript: buildScript,
-      localOnlyPatch: localOnlyPatch,
-      ffiExportsPatch: ffiExportsPatch,
-      ffiExportsSource: ffiExportsSource,
+      buildInputs: buildInputs,
     );
 
     _includeCactusInApp(input, output, cactusBinary, target);
-    output.dependencies.addAll([
-      buildScript.uri,
-      localOnlyPatch.uri,
-      ffiExportsPatch.uri,
-      ffiExportsSource.uri,
-    ]);
+    output.dependencies.addAll(buildInputs.map((file) => file.uri));
   });
 }
 
@@ -56,17 +44,17 @@ void _requireArm64(CodeConfig target) {
   );
 }
 
-File _cactusBinaryFor(Uri projectRoot, CodeConfig target) {
+File _cactusBinaryFor(Uri packageRoot, CodeConfig target) {
   if (target.targetOS == OS.android) {
     return File.fromUri(
-      projectRoot.resolve('build/cactus-v2.0.1/android/libcactus_engine.so'),
+      packageRoot.resolve('build/cactus-v2.0.1/android/libcactus_engine.so'),
     );
   }
 
   final simulator = target.iOS.targetSdk == IOSSdk.iPhoneSimulator;
   final slice = simulator ? 'ios-arm64-simulator' : 'ios-arm64';
   return File.fromUri(
-    projectRoot.resolve(
+    packageRoot.resolve(
       'build/cactus-v2.0.1/apple/cactus-ios.xcframework/'
       '$slice/cactus.framework/cactus',
     ),
@@ -74,28 +62,21 @@ File _cactusBinaryFor(Uri projectRoot, CodeConfig target) {
 }
 
 Future<void> _ensureCactusBuilt({
-  required Uri projectRoot,
+  required Uri packageRoot,
   required CodeConfig target,
   required File cactusBinary,
   required File buildScript,
-  required File localOnlyPatch,
-  required File ffiExportsPatch,
-  required File ffiExportsSource,
+  required List<File> buildInputs,
 }) async {
   final buildLock = File.fromUri(
-    projectRoot.resolve('build/cactus-v2-build.lock'),
+    packageRoot.resolve('build/cactus-v2-build.lock'),
   );
   buildLock.parent.createSync(recursive: true);
   final lockHandle = buildLock.openSync(mode: FileMode.append);
 
   try {
     lockHandle.lockSync();
-    if (!_cactusNeedsBuild(cactusBinary, [
-      buildScript,
-      localOnlyPatch,
-      ffiExportsPatch,
-      ffiExportsSource,
-    ])) {
+    if (!_cactusNeedsBuild(cactusBinary, buildInputs)) {
       return;
     }
 
@@ -103,7 +84,7 @@ Future<void> _ensureCactusBuilt({
     final result = await Process.run('bash', [
       buildScript.path,
       platform,
-    ], workingDirectory: projectRoot.toFilePath());
+    ], workingDirectory: packageRoot.toFilePath());
     if (result.exitCode != 0) {
       throw StateError(
         'Cactus native build failed:\n${result.stdout}\n${result.stderr}',

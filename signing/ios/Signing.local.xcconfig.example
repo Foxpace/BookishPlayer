@@ -1,2 +1,0 @@
-// Copy this file to Signing.local.xcconfig and select your Apple team.
-BOOKISH_DEVELOPMENT_TEAM = YOUR_TEAM_ID

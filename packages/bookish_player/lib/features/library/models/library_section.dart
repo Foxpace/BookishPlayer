@@ -1,4 +1,9 @@
-part of 'library_state.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import 'audiobook.dart';
+import 'library_section_label.dart';
+
+part 'library_section.freezed.dart';
 
 @freezed
 abstract class LibrarySection with _$LibrarySection {

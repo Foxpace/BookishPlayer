@@ -1,0 +1,41 @@
+require "base64"
+require "json"
+
+def play_service_account
+  encoded = ENV.fetch("GOOGLE_PLAY_SERVICE_ACCOUNT_BASE64", "").strip
+  UI.user_error!("Missing GOOGLE_PLAY_SERVICE_ACCOUNT_BASE64") if encoded.empty?
+
+  key = Base64.strict_decode64(encoded.gsub(/\s+/, ""))
+  account = JSON.parse(key)
+  unless account.is_a?(Hash) && account["type"] == "service_account"
+    UI.user_error!("Expected a Google Play service account")
+  end
+  key
+rescue ArgumentError, JSON::ParserError
+  UI.user_error!("GOOGLE_PLAY_SERVICE_ACCOUNT_BASE64 must contain base64-encoded JSON")
+end
+
+platform :android do
+  lane :internal do
+    upload_store(track: "internal", status: ENV.fetch("PLAY_RELEASE_STATUS", "draft"))
+  end
+
+  lane :production do
+    upload_store(track: "production", status: "completed")
+  end
+
+  private_lane :upload_store do |release|
+    upload_to_play_store(
+      package_name: "com.tomasrepcik.bookish",
+      aab: ENV.fetch("AAB_PATH"),
+      json_key_data: play_service_account,
+      track: release.fetch(:track),
+      release_status: release.fetch(:status),
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end

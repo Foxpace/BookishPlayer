@@ -26,7 +26,6 @@ tst_smaples/
 
 # Signing material
 **/android/key.properties
-signing/android/key.properties
 signing/ios/Signing.local.xcconfig
 *.jks
 *.keystore
@@ -34,8 +33,18 @@ signing/ios/Signing.local.xcconfig
 *.p12
 *.cer
 
+# Fastlane
+/.bundle/
+/vendor/bundle/
+/fastlane/report.xml
+/fastlane/README.md
+
 # Local test reports
 coverage/
+**/test_bundle.dart
+.patrol.env
+mcp.json
+.codex
 
 # Flutter golden comparison diagnostics
 packages/bookish_player/test/**/failures/

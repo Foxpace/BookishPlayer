@@ -97,6 +97,3 @@ for fresh-clone steps, supported targets, and caveats.
 
 Run adapter tests with `flutter test` from
 `packages/bookish_cactus_transcription`.
-
-VS Code launch configurations at the repository root can run either app in
-debug, profile, or release mode.

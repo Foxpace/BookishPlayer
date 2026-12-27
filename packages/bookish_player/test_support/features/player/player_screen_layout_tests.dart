@@ -65,6 +65,7 @@ void registerPlayerScreenLayoutTests() {
           matchesGoldenFile('goldens/player_landscape_light_en.png'),
         );
       },
+      tags: 'golden',
     );
   });
 }
@@ -110,6 +111,7 @@ void _registerPortraitPlayerGoldenTest() {
         matchesGoldenFile('goldens/player_portrait_dark_sk.png'),
       );
     },
+    tags: 'golden',
   );
 }
 

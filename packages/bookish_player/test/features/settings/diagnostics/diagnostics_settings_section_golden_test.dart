@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 import 'package:bookish_player/features/settings/diagnostics/use_cases/diagnostics_workflow.dart';
 import 'package:bookish_player/features/settings/diagnostics/repos/diagnostics_export_repository.dart';
 import 'package:bookish_player/features/settings/diagnostics/cubits/diagnostics_cubit.dart';

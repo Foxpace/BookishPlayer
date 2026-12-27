@@ -1,31 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-platform="${1:?Usage: bash tool/build_cactus.sh android|apple}"
+native_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+package_root="$(cd "$native_dir/../.." && pwd)"
+platform="${1:?Usage: bash hook/native/build_cactus.sh android|apple}"
 case "$platform" in android|apple) ;; *) exit 2 ;; esac
+
+# Cactus Engine v2.0.1
 revision=7e7eada40c387736dec138db003ab38f028f3a15
-source_dir="$root/build/cactus-v2.0.1"
+source_dir="$package_root/build/cactus-v2.0.1"
 if [[ ! -d "$source_dir/.git" ]]; then
-  git clone --depth 1 --branch v2.0.1 https://github.com/cactus-compute/cactus.git "$source_dir"
+  git init -q "$source_dir"
+fi
+if ! git -C "$source_dir" rev-parse --verify --quiet HEAD >/dev/null; then
+  git -C "$source_dir" fetch --depth 1 --no-tags https://github.com/cactus-compute/engine.git "$revision"
+  git -C "$source_dir" checkout --detach "$revision"
 fi
 [[ "$(git -C "$source_dir" rev-parse HEAD)" == "$revision" ]] || {
   echo 'Unexpected Cactus revision.' >&2; exit 1;
 }
-if ! git -C "$source_dir" apply --reverse --check "$root/tool/cactus-v2-local-only.patch" 2>/dev/null; then
-  git -C "$source_dir" apply --check "$root/tool/cactus-v2-local-only.patch"
-  git -C "$source_dir" apply "$root/tool/cactus-v2-local-only.patch"
-fi
-if ! git -C "$source_dir" apply --reverse --check "$root/tool/cactus-v2-ffi-exports.patch" 2>/dev/null; then
-  git -C "$source_dir" apply --check "$root/tool/cactus-v2-ffi-exports.patch"
-  git -C "$source_dir" apply "$root/tool/cactus-v2-ffi-exports.patch"
-fi
+for patch in "$native_dir/cactus-v2-local-only.patch" "$native_dir/cactus-v2-ffi-exports.patch"; do
+  if ! git -C "$source_dir" apply --reverse --check "$patch" 2>/dev/null; then
+    git -C "$source_dir" apply "$patch"
+  fi
+done
+
 if [[ "$platform" == android ]]; then
-  if [[ -z "${ANDROID_NDK_HOME:-}" ]]; then
+  if [[ ! -f "${ANDROID_NDK_HOME:-}/build/cmake/android.toolchain.cmake" ]]; then
     echo "Set ANDROID_NDK_HOME to an installed Android NDK directory." >&2
     exit 1
   fi
-  bash -e "$source_dir/android/build.sh"
+  BOOKISH_CACTUS_FFI_SOURCE="$native_dir/cactus_ffi_exports.cpp" bash -e "$source_dir/android/build.sh"
   binary="$source_dir/android/libcactus_engine.so"
   nm_tool=("$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/llvm-nm)
   exported_symbols="$("${nm_tool[0]}" -D --defined-only "$binary")"

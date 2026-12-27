@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:injectable/injectable.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +18,9 @@ import '../navigation/app_router.dart';
 
 @module
 abstract class AppModule {
+  @lazySingleton
+  FilePickerPlatform provideFilePicker() => FilePickerPlatform.instance;
+
   @Environment('prod')
   @preResolve
   Future<BookishDatabase> provideDatabase() => BookishDatabase.open();
@@ -59,9 +65,9 @@ abstract class AppModule {
     AndroidEqualizer equalizer,
   ) => AudioPlayer(
     maxSkipsOnError: 3,
-    audioPipeline: AudioPipeline(
-      androidAudioEffects: [loudnessEnhancer, equalizer],
-    ),
+    audioPipeline: Platform.isAndroid
+        ? AudioPipeline(androidAudioEffects: [loudnessEnhancer, equalizer])
+        : null,
   );
 
   @lazySingleton

@@ -180,6 +180,8 @@ class _PlayerScreenRootState extends State<PlayerScreenRoot>
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => PlayerSleepTimerSheetRoot(cubit: _cubit),
     );
   }

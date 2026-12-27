@@ -1,6 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:marionette_flutter/marionette_flutter.dart';
+import 'package:marionette_material/marionette_material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/diagnostics/app_error_handler.dart';
@@ -16,8 +19,28 @@ Future<void> runBookish({
   AppCapabilities capabilities = const AppCapabilities(),
   Future<void> Function()? registerOptionalDependencies,
 }) async {
-  WidgetsFlutterBinding.ensureInitialized();
+  if (kDebugMode) {
+    MarionetteBinding.ensureInitialized(
+      const MarionetteConfiguration().withMaterialUi(),
+    );
+  } else {
+    WidgetsFlutterBinding.ensureInitialized();
+  }
 
+  final app = await createBookish(
+    capabilities: capabilities,
+    registerOptionalDependencies: registerOptionalDependencies,
+    onDependenciesReady: () => getIt<AppErrorHandler>().install(),
+  );
+  runApp(app);
+}
+
+/// Patrol supplies its own binding, error handlers and widget pump.
+Future<BookishAppRoot> createBookish({
+  AppCapabilities capabilities = const AppCapabilities(),
+  Future<void> Function()? registerOptionalDependencies,
+  VoidCallback? onDependenciesReady,
+}) async {
   getIt.registerSingleton<AppCapabilities>(capabilities);
   if (capabilities.transcriptionEnabled &&
       registerOptionalDependencies == null) {
@@ -34,11 +57,12 @@ Future<void> runBookish({
     },
   );
 
-  getIt<AppErrorHandler>().install();
+  onDependenciesReady?.call();
+
   final packageInfo = await PackageInfo.fromPlatform();
   getIt.registerSingleton<PackageInfo>(packageInfo);
   await getIt<AppBootstrapper>().initialize();
-  runApp(_createAppRoot());
+  return _createAppRoot();
 }
 
 BookishAppRoot _createAppRoot() => BookishAppRoot(

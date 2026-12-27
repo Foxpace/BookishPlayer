@@ -1,5 +1,5 @@
 // Minimal Bookish bindings for cactus_engine.h at Cactus v2.0.1.
-// The native source is pinned by tool/build_cactus.sh.
+// The native source is pinned by hook/native/build_cactus.sh.
 import 'dart:ffi';
 import 'dart:io';
 import 'dart:typed_data';

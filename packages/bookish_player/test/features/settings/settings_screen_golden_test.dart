@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 import 'package:bookish_player/features/settings/cubits/settings_cubit.dart';
 import 'package:bookish_player/features/settings/ui/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';

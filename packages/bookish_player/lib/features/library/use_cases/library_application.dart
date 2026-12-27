@@ -7,6 +7,8 @@ import '../models/library_load_result.dart';
 import '../models/library_models.dart';
 import '../repos/audiobook_catalog_repository.dart';
 
+part 'organize_books.dart';
+
 typedef PrepareBookRemoval = Future<void> Function(String bookId);
 
 class LibraryApplication {
@@ -23,6 +25,26 @@ class LibraryApplication {
   final FileImportRepository _files;
   final SettingsRepository _settings;
   final PrepareBookRemoval _prepareBookRemoval;
+
+  List<LibrarySection> organizeBooks({
+    required List<Audiobook> books,
+    required String query,
+    required LibraryFilter filter,
+    required LibrarySort sort,
+    required LibraryGrouping grouping,
+  }) {
+    final normalizedQuery = query.trim().toLowerCase();
+    final visible = books
+        .where(
+          (book) =>
+              _matchesQuery(book, normalizedQuery) &&
+              _matchesFilter(book, filter),
+        )
+        .toList();
+
+    visible.sort((left, right) => _compareBooks(left, right, sort));
+    return _buildSections(visible, grouping);
+  }
 
   Future<Result<LibraryLoadResult>> load() async {
     try {

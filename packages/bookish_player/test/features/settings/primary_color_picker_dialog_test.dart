@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 import 'package:bookish_player/features/settings/models/appearance_preferences.dart';
 import 'package:bookish_player/features/settings/ui/widgets/primary_color_picker_dialog.dart';
 import 'package:material_ui/material_ui.dart';

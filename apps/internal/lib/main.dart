@@ -8,10 +8,10 @@ import 'repos/bookish_cactus_transcription_repository.dart';
 
 Future<void> main() => runBookish(
   capabilities: const AppCapabilities(transcriptionEnabled: true),
-  registerOptionalDependencies: _registerCactusTranscription,
+  registerOptionalDependencies: registerCactusTranscription,
 );
 
-Future<void> _registerCactusTranscription() async {
+Future<void> registerCactusTranscription() async {
   const audio = CactusPcmStreamFactory();
   getIt.registerLazySingleton<TranscriptionRepository>(
     () => BookishCactusTranscriptionRepository(

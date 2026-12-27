@@ -1,5 +1,0 @@
-// Shared signing settings for both Flutter app targets.
-BOOKISH_BUNDLE_IDENTIFIER = com.tomasrepcik.bookish
-
-// Each developer and CI environment supplies its own signing team.
-#include? "Signing.local.xcconfig"

@@ -21,52 +21,50 @@ class SleepTimerSheet extends StatelessWidget {
   final VoidCallback onCancel;
 
   @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+  Widget build(BuildContext context) => SafeArea(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            S.of(context).sleepTimer,
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          if (state.sleepTimerType != null) ...[
+            const SizedBox(height: 6),
             Text(
-              S.of(context).sleepTimer,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              _activeTimerLabel(context),
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
             ),
-            if (state.sleepTimerType != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                _activeTimerLabel(context),
-                style: TextStyle(color: Theme.of(context).colorScheme.primary),
-              ),
-            ],
-            const SizedBox(height: 16),
-            const _TimerDurationChoices(),
-            const SizedBox(height: 16),
-            SleepTimerDurationSlider(onSelected: onSetDuration),
-            const SizedBox(height: 10),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.skip_next_rounded),
-              title: Text(S.of(context).endOfChapter),
-              subtitle: Text(S.of(context).endOfChapterDescription),
-              enabled: state.book?.chapters.isNotEmpty ?? false,
-              onTap: onEndOfChapter,
-            ),
-            if (state.sleepTimerType != null)
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: onCancel,
-                  child: Text(S.of(context).turnOffTimer),
-                ),
-              ),
           ],
-        ),
+          const SizedBox(height: 16),
+          const _TimerDurationChoices(),
+          const SizedBox(height: 16),
+          SleepTimerDurationSlider(onSelected: onSetDuration),
+          const SizedBox(height: 10),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.skip_next_rounded),
+            title: Text(S.of(context).endOfChapter),
+            subtitle: Text(S.of(context).endOfChapterDescription),
+            enabled: state.book?.chapters.isNotEmpty ?? false,
+            onTap: onEndOfChapter,
+          ),
+          if (state.sleepTimerType != null)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: onCancel,
+                child: Text(S.of(context).turnOffTimer),
+              ),
+            ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 
   String _activeTimerLabel(BuildContext context) {
     if (state.sleepTimerType == SleepTimerType.endOfChapter) {

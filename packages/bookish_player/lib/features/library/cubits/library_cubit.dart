@@ -6,7 +6,6 @@ import '../use_cases/library_application.dart';
 import '../models/library_models.dart';
 import '../models/audiobook_removal_mode.dart';
 import 'library_cubits.dart';
-import 'library_state_projection.dart';
 
 class LibraryCubit extends Cubit<LibraryState> {
   LibraryCubit(this._application) : super(const LibraryState());
@@ -27,7 +26,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   }
 
   void setGrouping(LibraryGrouping grouping) {
-    _projectAndEmit(state.copyWith(grouping: grouping));
+    _emitLibrary(state.copyWith(grouping: grouping));
   }
 
   Future<void> setLayout(LibraryLayout layout) async {
@@ -37,12 +36,12 @@ class LibraryCubit extends Cubit<LibraryState> {
     }
   }
 
-  void setQuery(String query) => _projectAndEmit(state.copyWith(query: query));
+  void setQuery(String query) => _emitLibrary(state.copyWith(query: query));
 
   void setFilter(LibraryFilter filter) =>
-      _projectAndEmit(state.copyWith(filter: filter));
+      _emitLibrary(state.copyWith(filter: filter));
 
-  void setSort(LibrarySort sort) => _projectAndEmit(state.copyWith(sort: sort));
+  void setSort(LibrarySort sort) => _emitLibrary(state.copyWith(sort: sort));
 
   void showPlaybackProgress(String bookId, Duration position) {
     final index = state.books.indexWhere((book) => book.id == bookId);
@@ -58,7 +57,7 @@ class LibraryCubit extends Cubit<LibraryState> {
 
     final books = [...state.books];
     books[index] = book.copyWith(positionMs: positionMs);
-    _projectAndEmit(state.copyWith(books: books));
+    _emitLibrary(state.copyWith(books: books));
   }
 
   Future<void> toggleFavorite(Audiobook book) async {
@@ -89,7 +88,7 @@ class LibraryCubit extends Cubit<LibraryState> {
         final layout = value.layout == LibraryLayout.grid.name
             ? LibraryLayout.grid
             : LibraryLayout.list;
-        _projectAndEmit(
+        _emitLibrary(
           state.copyWith(
             status: LibraryStatus.ready,
             books: value.books,
@@ -120,7 +119,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   }
 
   bool _emitBookRemoved(Audiobook book) {
-    _projectAndEmit(
+    _emitLibrary(
       state.copyWith(
         books: state.books.where((item) => item.id != book.id).toList(),
       ),
@@ -153,7 +152,7 @@ class LibraryCubit extends Cubit<LibraryState> {
           for (final book in state.books)
             if (book.id == updated.id) updated else book,
         ];
-        _projectAndEmit(state.copyWith(books: books));
+        _emitLibrary(state.copyWith(books: books));
       case ResultFailure():
         _emitBookUpdateFailure();
     }
@@ -166,7 +165,14 @@ class LibraryCubit extends Cubit<LibraryState> {
     ),
   );
 
-  void _projectAndEmit(LibraryState next) {
-    emit(next.projectView());
+  void _emitLibrary(LibraryState next) {
+    final sections = _application.organizeBooks(
+      books: next.books,
+      query: next.query,
+      filter: next.filter,
+      sort: next.sort,
+      grouping: next.grouping,
+    );
+    emit(next.copyWith(sections: sections));
   }
 }

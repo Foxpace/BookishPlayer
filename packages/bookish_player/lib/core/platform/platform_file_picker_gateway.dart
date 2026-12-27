@@ -13,9 +13,13 @@ extension _PlatformFilePickedLocalFile on PlatformFile {
 
 @LazySingleton(as: FilePickerGateway)
 class PlatformFilePickerGateway implements FilePickerGateway {
+  const PlatformFilePickerGateway(this._picker);
+
+  final FilePickerPlatform _picker;
+
   @override
   Future<List<PickedLocalFile>> pickAudioFiles(List<String> extensions) async {
-    final files = await FilePicker.pickFiles(
+    final files = await _picker.pickFiles(
       type: FileType.custom,
       allowedExtensions: extensions,
     );
@@ -24,13 +28,13 @@ class PlatformFilePickerGateway implements FilePickerGateway {
 
   @override
   Future<PickedLocalFile?> pickImage() async {
-    final file = await FilePicker.pickFile(type: FileType.image);
+    final file = await _picker.pickFile(type: FileType.image);
     return file?.pickedLocalFile;
   }
 
   @override
   Future<Uint8List?> pickJsonBytes() async {
-    final file = await FilePicker.pickFile(
+    final file = await _picker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['json'],
     );
@@ -43,18 +47,16 @@ class PlatformFilePickerGateway implements FilePickerGateway {
   @override
   Future<bool> saveFile({
     required String filename,
-    required List<String> extensions,
     required Uint8List bytes,
   }) async {
-    final savedFile = await FilePicker.saveFile(
+    final savedFile = await _picker.saveFile(
       fileName: filename,
-      type: FileType.custom,
-      allowedExtensions: extensions,
       bytes: bytes,
+      mimeType: 'application/octet-stream',
     );
     return savedFile != null;
   }
 
   @override
-  Future<void> clearTemporaryFiles() => FilePicker.clearTemporaryFiles();
+  Future<void> clearTemporaryFiles() => _picker.clearTemporaryFiles();
 }
