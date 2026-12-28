@@ -1,10 +1,44 @@
 name: Set up Flutter
-description: Install and cache Bookish's Flutter SDK and pub dependencies
+description: Install the verified Flutter SDK and cache pub dependencies on Linux
 runs:
   using: composite
   steps:
-    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+    - name: Configure Flutter
+      id: flutter
+      shell: bash
+      run: |
+        # Update both values together from https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json
+        version=3.50.3
+        sha256=2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce
+
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+        echo "archive=flutter_linux_${version}-stable.tar.xz" >> "$GITHUB_OUTPUT"
+
+    - name: Cache the Flutter archive
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        flutter-version: '3.50.3'
-        channel: stable
-        cache: true
+        path: ${{ runner.temp }}/${{ steps.flutter.outputs.archive }}
+        key: flutter-linux-x64-${{ steps.flutter.outputs.version }}-archive
+
+    - name: Verify and install Flutter
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        ARCHIVE: ${{ steps.flutter.outputs.archive }}
+        SHA256: ${{ steps.flutter.outputs.sha256 }}
+      run: |
+        if [[ ! -f "$ARCHIVE" ]]; then
+          curl --fail --silent --show-error --retry 3 --output "$ARCHIVE" \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$ARCHIVE"
+        fi
+        echo "$SHA256  $ARCHIVE" | sha256sum --check --strict
+        tar -xJf "$ARCHIVE"
+        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+        echo "FLUTTER_ROOT=$RUNNER_TEMP/flutter" >> "$GITHUB_ENV"
+
+    - name: Cache pub dependencies
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.pub-cache
+        key: pub-linux-x64-${{ steps.flutter.outputs.version }}-${{ hashFiles('pubspec.lock') }}
