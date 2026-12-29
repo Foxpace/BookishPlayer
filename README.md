@@ -31,6 +31,8 @@
 
 Screens use the public-domain LibriVox recording of [_Alice's Adventures in Wonderland_](https://librivox.org/alices-adventures-in-wonderland-by-lewis-carroll-5/).
 
+## The idea
+
 Bookish treats an audiobook as a book, not a loose playlist. Import it once, keep it on the device, and return to the exact chapter and position later. Notes, history, covers, preferences, and backups remain local too. See the [Bookish privacy policy](https://tomasrepcik.dev/bookish/privacy-policy).
 
 ## Features
@@ -94,3 +96,7 @@ for fresh-clone steps, supported targets, and caveats.
 
 Run adapter tests with `flutter test` from
 `packages/bookish_cactus_transcription`.
+
+## License
+
+Bookish’s original code uses the [MIT license](LICENSE). The Cactus runtime used by internal builds has [separate license terms](packages/bookish_cactus_transcription/CACTUS_LICENSE).
